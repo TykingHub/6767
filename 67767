@@ -1,0 +1,126 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Escape Keyboard World 2!",
+   Icon = 0,
+   LoadingTitle = "Cargando...",
+   LoadingSubtitle = "by ???",
+   ShowText = "Rayfield",
+   Theme = "Bloom",
+   ToggleUIKeybind = "K",
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false,
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil,
+      FileName = "Big Hub"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "noinvitelink",
+      RememberJoins = true
+   },
+   KeySystem = false,
+   KeySettings = {
+      Title = "Enter key 1",
+      Subtitle = "Key System",
+      Note = "HI",
+      FileName = "Key",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"1"}
+   }
+})
+
+local MainTab = Window:CreateTab("Main!", nil)
+
+-- ==================== FUNCIONES ====================
+function tpConContador()
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    if not char then return end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    root.CFrame = CFrame.new(7984.6, 725.7, 5140.6)
+    local screenGui = Instance.new("ScreenGui", player.PlayerGui)
+    screenGui.Name = "ContadorTP"
+    local textLabel = Instance.new("TextLabel", screenGui)
+    textLabel.Size = UDim2.new(0, 200, 0, 50)
+    textLabel.Position = UDim2.new(0.5, -100, 0.1, 0)
+    textLabel.BackgroundTransparency = 0.5
+    textLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    textLabel.TextColor3 = Color3.new(1, 1, 1)
+    textLabel.Font = Enum.Font.SourceSansBold
+    textLabel.TextSize = 30
+    textLabel.Text = "30"
+    local segundos = 30
+    while segundos > 0 do
+        task.wait(1)
+        segundos = segundos - 1
+        if textLabel.Parent then
+            textLabel.Text = tostring(segundos)
+        end
+    end
+    screenGui:Destroy()
+end
+
+function Godmode()
+    local player = game.Players.LocalPlayer
+    local function proteger(char)
+        local hum = char:WaitForChild("Humanoid")
+        hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+        local loop = game:GetService("RunService").RenderStepped:Connect(function()
+            if hum.Health < hum.MaxHealth then
+                hum.Health = hum.MaxHealth
+            end
+        end)
+        char.AncestryChanged:Connect(function()
+            loop:Disconnect()
+        end)
+    end
+    player.CharacterAdded:Connect(proteger)
+    if player.Character then
+        proteger(player.Character)
+    end
+end
+
+function AntiRagdoll()
+    local player = game.Players.LocalPlayer
+    local function proteger(char)
+        local hum = char:WaitForChild("Humanoid")
+        hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+        hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+        hum:SetStateEnabled(Enum.HumanoidStateType.StrafingNoPhysics, false)
+        hum.StateChanged:Connect(function(_, newState)
+            if newState == Enum.HumanoidStateType.FallingDown or newState == Enum.HumanoidStateType.Ragdoll then
+                hum:ChangeState(Enum.HumanoidStateType.RunningNoPhysics)
+            end
+        end)
+    end
+    player.CharacterAdded:Connect(proteger)
+    if player.Character then
+        proteger(player.Character)
+    end
+end
+
+-- ==================== BOTONES ====================
+local Button1 = MainTab:CreateButton({
+   Name = "Tp last stage, wait 30 seconds.",
+   Callback = function(Value)
+       tpConContador()
+   end,
+})
+
+local Button2 = MainTab:CreateButton({
+   Name = "God Mode 🛡️",
+   Callback = function(Value)
+       Godmode()
+   end,
+})
+
+local Button3 = MainTab:CreateButton({
+   Name = "Anti Ragdoll 👟",
+   Callback = function(Value)
+       AntiRagdoll()
+   end,
+})
